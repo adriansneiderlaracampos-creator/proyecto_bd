@@ -4,76 +4,176 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mi Tienda — Gestión de Productos</title>
+  <title>Mi Tienda — Inicio Gamer</title>
 
   <!-- Fuente moderna -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap"
     rel="stylesheet" />
 
   <link rel="stylesheet" href="styles.css" />
 </head>
 
-<body>
+<body class="pagina-gamer">
   <!-- ===== BARRA DE NAVEGACIÓN (NAVBAR) ===== -->
   <header class="navbar">
     <div class="contenedor nav-contenido">
       <a href="index.html" class="logo"> Mi<strong>Tienda</strong></a>
       <nav class="nav-links">
-        <a href="index.html">Inicio</a>
-        <a href="#productos">Productos</a>
+        <a href="index.html" class="activo">Inicio</a>
+        <a href="productos.html">Productos</a>
+        <a href="resenas.html">Reseñas</a>
         <a href="contacto.html">Contacto</a>
       </nav>
     </div>
   </header>
 
-  <!-- ===== CONTENIDO PRINCIPAL ===== -->
+  <!-- ===== CONTENIDO PRINCIPAL (INICIO GAMER) ===== -->
   <main class="contenedor" id="inicio">
-    <div class="encabezado-principal">
-      <h1>Sistema de Gestión de Productos</h1>
-      <p>Panel de control conectado a MySQL y Express</p>
-    </div>
+    <!-- Hero Gamer Principal -->
+    <section class="gamer-hero">
+      <div class="gamer-hero-texto">
+        <span class="gamer-badge">
+          <span class="gamer-dot"></span> SISTEMA ONLINE • MODO PRO
+        </span>
+        <h1>Domina el control de tu <span>inventario gamer</span></h1>
+        <p>
+          Bienvenido a <strong>MiTienda</strong>. Administra productos, actualiza precios y stock en tiempo real,
+          revisa las valoraciones de los usuarios y mantén todo conectado a MySQL con máxima velocidad.
+        </p>
 
-    <div class="panel-tienda">
-      <!-- SECCIÓN 1: Formulario de Registro -->
-      <section class="tarjeta" id="registro">
-        <h2 id="tituloFormulario">Registrar Producto</h2>
-
-        <form id="formularioProducto">
-          <!-- Campo oculto para almacenar el ID en caso de edición -->
-          <input type="hidden" id="productoId" value="" />
-
-          <div class="campo">
-            <label for="nombre">Nombre del producto:</label>
-            <input type="text" id="nombre" placeholder="Ej: Camiseta básica" required />
-          </div>
-
-          <div class="campo">
-            <label for="precio">Precio ($):</label>
-            <input type="number" id="precio" step="0.01" placeholder="Ej: 25000" required />
-          </div>
-
-          <div class="campo">
-            <label for="stock">Stock (cantidad):</label>
-            <input type="number" id="stock" placeholder="Ej: 10" required />
-          </div>
-
-          <div class="acciones-form">
-            <button type="submit" id="btnGuardar" class="btn btn-guardar">Guardar Producto</button>
-            <button type="button" id="btnCancelar" class="btn btn-cancelar" style="display: none;">Cancelar</button>
-          </div>
-        </form>
-      </section>
-
-      <!-- SECCIÓN 2: Lista de Productos -->
-      <section class="tarjeta" id="productos">
-        <h2>Lista de Productos</h2>
-        <div id="listaProductos" class="lista-productos">
-          <!-- Los productos se cargan desde app.js -->
+        <div class="gamer-botones">
+          <a href="productos.html" class="btn-gamer btn-gamer-primario">Entrar a Productos</a>
+          <a href="resenas.html" class="btn-gamer btn-gamer-secundario">Ver Reseñas</a>
+          <a href="contacto.html" class="btn-gamer btn-gamer-ghost">Contacto</a>
         </div>
-      </section>
-    </div>
+      </div>
+
+      <!-- Panel HUD visual -->
+      <div class="gamer-hud">
+        <div class="hud-header">
+          <span>ESTADO DEL SISTEMA</span>
+          <span class="hud-tag">ACTIVO</span>
+        </div>
+
+        <div class="hud-metricas">
+          <div class="hud-box">
+            <span class="hud-label">MOTOR DB</span>
+            <strong>MySQL + Express</strong>
+          </div>
+          <div class="hud-box">
+            <span class="hud-label">OPERACIONES</span>
+            <strong>CRUD Completo</strong>
+          </div>
+          <div class="hud-box">
+            <span class="hud-label">MÓDULOS</span>
+            <strong>4 Secciones</strong>
+          </div>
+          <div class="hud-box">
+            <span class="hud-label">LATENCIA</span>
+            <strong class="texto-neon">Tiempo Real</strong>
+          </div>
+        </div>
+
+        <div class="hud-barra-progreso">
+          <div class="hud-barra-info">
+            <span>Sincronización de catálogo</span>
+            <span>100%</span>
+          </div>
+          <div class="hud-track">
+            <div class="hud-fill"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tarjetas de Características Neón -->
+    <section class="gamer-grid-3">
+      <article class="gamer-card">
+        <div class="gamer-icon-box" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+          </svg>
+        </div>
+        <h3>Gestión Ultra Rápida</h3>
+        <p>Crea, edita y elimina productos al instante desde una interfaz directa y sin rodeos.</p>
+      </article>
+
+      <article class="gamer-card">
+        <div class="gamer-icon-box cian" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+            <line x1="8" y1="21" x2="16" y2="21"></line>
+            <line x1="12" y1="17" x2="12" y2="21"></line>
+          </svg>
+        </div>
+        <h3>Arquitectura Full-Stack</h3>
+        <p>Conectado a Node.js, Express y MySQL para mantener tus registros seguros en la base de datos.</p>
+      </article>
+
+      <article class="gamer-card">
+        <div class="gamer-icon-box" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path>
+          </svg>
+        </div>
+        <h3>Comunidad y Soporte</h3>
+        <p>Consulta la experiencia de otros usuarios en Reseñas o envíanos tus mensajes en Contacto.</p>
+      </article>
+    </section>
+
+    <!-- Misiones / Pasos del Sistema -->
+    <section class="gamer-seccion-pasos">
+      <div class="gamer-titulo-centro">
+        <span class="gamer-subtag">GUÍA DE INICIO</span>
+        <h2>¿Cómo funciona la plataforma?</h2>
+      </div>
+
+      <div class="gamer-grid-3">
+        <div class="gamer-paso">
+          <span class="paso-nivel">LVL 01</span>
+          <h3>Explora el Catálogo</h3>
+          <p>Ingresa a <strong>Productos</strong> para visualizar los artículos cargados y el panel de registro.</p>
+        </div>
+
+        <div class="gamer-paso">
+          <span class="paso-nivel">LVL 02</span>
+          <h3>Administra Stock y Precios</h3>
+          <p>Agrega nuevos productos o edita cualquier registro existente con actualización inmediata.</p>
+        </div>
+
+        <div class="gamer-paso">
+          <span class="paso-nivel">LVL 03</span>
+          <h3>Conecta con la Tienda</h3>
+          <p>Revisa las opiniones en <strong>Reseñas</strong> o comunícate directo desde <strong>Contacto</strong>.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Accesos Directos -->
+    <section class="gamer-accesos">
+      <div class="gamer-acceso-card">
+        <div>
+          <span class="acceso-tag">MÓDULO PRINCIPAL</span>
+          <h3>Panel de Productos</h3>
+          <p>Accede al formulario de registro y a la lista completa de artículos disponibles.</p>
+        </div>
+        <a href="productos.html" class="btn-gamer btn-gamer-primario">Abrir Productos</a>
+      </div>
+
+      <div class="gamer-acceso-card borde-cian">
+        <div>
+          <span class="acceso-tag cian">INTERACCIÓN</span>
+          <h3>Reseñas y Contacto</h3>
+          <p>Mira lo que opinan los clientes o mándanos tus dudas y sugerencias.</p>
+        </div>
+        <div class="acceso-grupo-btn">
+          <a href="resenas.html" class="btn-gamer btn-gamer-secundario">Reseñas</a>
+          <a href="contacto.html" class="btn-gamer btn-gamer-ghost">Contacto</a>
+        </div>
+      </div>
+    </section>
   </main>
 
   <!-- ===== PIE DE PÁGINA (FOOTER) ===== -->
@@ -82,8 +182,5 @@
       <p>&copy; 2026 Mi Tienda — Proyecto Formativo con Node.js, Express y MySQL.</p>
     </div>
   </footer>
-
-  <script src="app.js"></script>
 </body>
-
 </html>

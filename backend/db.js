@@ -6,7 +6,7 @@ const mysql = require("mysql2");
 const host = process.env.DB_HOST || "localhost";
 const port = Number(process.env.DB_PORT) || 3306;
 const user = process.env.DB_USER || "root";
-const password = process.env.DB_PASSWORD || "";
+const password = process.env.DB_PASSWORD || "Fen!xsao123";
 const database = process.env.DB_NAME || "tienda"
 
 // Opciones de configuracion
