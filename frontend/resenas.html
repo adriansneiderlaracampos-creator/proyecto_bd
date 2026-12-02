@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-     <meta charset="UTF-8" />
+  <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Mi Tienda — Gestión de Productos</title>
 
@@ -13,6 +14,7 @@
 
   <link rel="stylesheet" href="styles.css" />
 </head>
+
 <body class="pagina-gamer">
   <header class="navbar">
     <div class="contenedor nav-contenido">
@@ -20,10 +22,86 @@
       <nav class="nav-links">
         <a href="index.html">Inicio</a>
         <a href="productos.html">Productos</a>
-        <a href="resenas.html">Reseñas</a>
+        <a href="resenas.html" class="activo">Reseñas</a>
         <a href="contacto.html">Contacto</a>
       </nav>
     </div>
   </header>
+  <!--CONTENIIDO PRINCIPAL-->
+  <main class="contenedor">
+    <div class="encabezado-principal">
+      <h1>Reseñas y opiniones del Cliente</h1>
+      <p>Conoce la experiencia de nuestros compradores y
+        comparte tu calificación</p>
+    </div>
+
+    <div class="panel-tienda">
+      <!--SECCION 1:Formulario CRUD de Reseñas-->
+      <section class="tarjeta" id="registroResena">
+        <h2 id="tituloFormularioResena">Registrar Reseña</h2>
+        <form id="formularioResena">
+          <!--Campo oculto para almacenar el identificador en caso de edición-->
+          <input type="hidden" id="resenaId" value="" />
+          <div class="campo">
+            <label for="resenaProducto">Nombre del Producto:</label>
+            <input type="text" id="resenaProducto" placeholder="Ej: Teclado USB Ergonómico" required />
+          </div>
+          <div class="campo">
+            <label for="resenaCliente">Nombre del Cliente:</label>
+            <input type="text" id="resenaCliente" placeholder="Ej: Marsh Electric" required />
+          </div>
+
+          <div class="campo">
+            <label for="resenaCalificacion">Calificación (Estrellas):</label>
+            <select id="resenaCalificacion" required>
+              <option value="">Selecciona una calificación</option>
+              <option value="5">🌟🌟🌟🌟🌟(5- Excelente)</option>
+              <option value="4">🌟🌟🌟🌟🔯(4- Muy Bueno)</option>
+              <option value="3">🌟🌟🌟🔯🔯(3- Regular)</option>
+              <option value="2">🌟🌟🔯🔯🔯(2- Malo)</option>
+              <option value="1">🌟🔯🔯🔯🔯(1- Pésimo)</option>
+            </select>
+          </div>
+          <div class="campo">
+            <label for="resenaEtiquetas">Etiquetas destacadas (separadas por comas):</label>
+            <input type="text" id="resenaEtiquetas" placeholder="Ej: Bueno, Recomendado, Calidad" />
+          </div>
+          <div class="campo">
+            <label for="resenasPros">Aspectos positivos (Pros):</label>
+            <input type="text" id="resenasPros" placeholder="Ej: Duradero, Ligero, Fácil de usar" />
+          </div>
+          <div class="campo">
+            <label for="resenasContras">Aspectos negativos (Contras):</label>
+            <input type="text" id="resenasContras" placeholder="Ej: El cable podria ser mas largo" />
+          </div>
+          <div class="campo">
+            <label for="resenaComentario">Opinión del Cliente:</label>
+            <textarea id="resenaComentario" placeholder="Escribe tu experiencia con el producto" required></textarea>
+          </div>
+          <div class="acciones-form">
+            <button type="submit" id="btnGuardarResena" class="btn btn-guardar">Guardar Reseña</button>
+            <button type="button" id="btnCancelarEdicion" class="btn btn-cancelar" style="display: none;">Cancelar
+              Reseña</button>
+          </div>
+        </form>
+      </section>
+      <!--SECCION 2: lista de reseñas-->
+      <section class="tarjeta" id="seccionListaResenas">
+        <h2>Opiniones Publicadas</h2>
+        <div id="listaResenas" class="lista-resenas">
+          <!--Las reseñas se cargan dinámicamente desde app.js-->
+        </div>
+      </section>
+    </div>
+
+  </main>
+  <!--PIE DE PÁGINA(FOOTER)-->
+  <footer class="footer">
+    <div class="contenedor footer-contenido">
+      <p>&copy; 2026 Mi Tienda — Proyecto Formativo con Node.js, Express y MySQL.</p>
+    </div>
+  </footer>
+  <script src="app.js"></script>
 </body>
+
 </html>
