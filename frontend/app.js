@@ -5,7 +5,7 @@ const API_URL =
   window.location.hostname === "127.0.0.1" ||
   window.location.protocol === "file:"
     ? "http://localhost:3000"
-    : "https://proyecto-bd-domt.onrender.com/";
+    : "https://proyecto-bd-domt.onrender.com";
 
 // Elementos del DOM para Productos
 const listaProductos = document.getElementById("listaProductos");
@@ -398,7 +398,8 @@ async function cargarResenas() {
             dateStyle: "short",
             timeStyle: "short",
           })
-        : "Reciente";
+        : "Reciente";  
+
 
       const etiquetasHTML =
         Array.isArray(resena.etiquetas) && resena.etiquetas.length > 0
