@@ -66,6 +66,17 @@
         <button type="submit" class="btn btn-guardar btn-enviar-contacto">Enviar mensaje</button>
       </form>
     </section>
+
+    <!-- ===== SECCIÓN PARA VER Y ELIMINAR MENSAJES ===== -->
+    <section class="tarjeta contacto-card" style="margin-top: 2rem;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+        <h2>Mensajes Recibidos</h2>
+        <button type="button" id="btnRecargarMensajes" class="btn btn-editar">Actualizar lista</button>
+      </div>
+      <div id="listaMensajes" class="lista-mensajes">
+        <!-- Los mensajes se cargan desde app.js -->
+      </div>
+    </section>
   </main>
 
   <!-- ===== PIE DE PÁGINA (FOOTER) ===== -->
@@ -74,6 +85,8 @@
       <p>&copy; 2026 Mi Tienda — Proyecto Formativo con Node.js, Express y MySQL.</p>
     </div>
   </footer>
+
+  <script src="app.js"></script>
 </body>
 
 </html>

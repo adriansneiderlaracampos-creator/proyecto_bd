@@ -1,23 +1,22 @@
 require("dotenv").config();
 const express = require("express");
 const cors = require("cors");
-const conexion = require("./db"); // Conexión MySQL creada en db.js
+const conexion = require("./db"); // Conexión MySQL / TiDB creada en db.js
 const Resena = require("./mongo"); // Modelo MongoDB creado en mongo.js
 const { subirImagenCloudinary } = require("./cloudinary"); // Servicio de imágenes Cloudinary
 
 const app = express();
 
 // Middlewares globales
-app.use(cors()); // Permitir peticiones desde el frontend
-// Ampliamos el límite a 10MB para permitir el envío de imágenes en Base64 hacia Cloudinary
+app.use(cors());
 app.use(express.json({ limit: "10mb" }));
 
-// Verificar al iniciar que la tabla 'productos' en MySQL tenga la columna 'imagen_url'
+// Verificar al iniciar que la tabla 'productos' tenga la columna 'imagen_url'
 conexion.query("SHOW COLUMNS FROM productos LIKE 'imagen_url'", (err, resultados) => {
   if (!err && Array.isArray(resultados) && resultados.length === 0) {
     conexion.query("ALTER TABLE productos ADD COLUMN imagen_url VARCHAR(500) DEFAULT NULL", (errAlter) => {
       if (!errAlter) {
-        console.log("Columna 'imagen_url' verificada/agregada en la tabla 'productos' (MySQL).");
+        console.log("Columna 'imagen_url' verificada/agregada en la tabla 'productos'.");
       }
     });
   }
@@ -29,7 +28,7 @@ app.get("/", (req, res) => {
 });
 
 // ==========================================
-// RUTAS DE PRODUCTOS (MYSQL + CLOUDINARY)
+// RUTAS DE PRODUCTOS (MYSQL / TiDB + CLOUDINARY)
 // ==========================================
 
 // 1. Obtener todos los productos (READ)
@@ -37,7 +36,7 @@ app.get("/productos", (req, res) => {
   const sql = "SELECT * FROM productos";
   conexion.query(sql, (error, resultados) => {
     if (error) {
-      console.error("Error al consultar:", error);
+      console.error("Error al consultar productos:", error);
       return res.status(500).json({ mensaje: "Error al consultar los productos" });
     }
     res.json(resultados);
@@ -50,7 +49,6 @@ app.post("/productos", async (req, res) => {
     const { nombre, precio, stock, imagenBase64, imagen_url } = req.body;
     let urlImagenFinal = imagen_url || null;
 
-    // Si el usuario seleccionó un archivo de imagen, lo subimos primero a Cloudinary
     if (imagenBase64) {
       urlImagenFinal = await subirImagenCloudinary(imagenBase64);
     }
@@ -60,8 +58,8 @@ app.post("/productos", async (req, res) => {
 
     conexion.query(sql, valores, (error, resultado) => {
       if (error) {
-        console.error("Error al insertar:", error);
-        return res.status(500).json({ mensaje: "Error al crear el producto en MySQL" });
+        console.error("Error al insertar producto:", error);
+        return res.status(500).json({ mensaje: "Error al crear el producto en la base de datos" });
       }
 
       res.status(201).json({
@@ -78,14 +76,13 @@ app.post("/productos", async (req, res) => {
   }
 });
 
-// 3. Actualizar un producto existente y cambiar su imagen si el usuario elige otra (UPDATE)
+// 3. Actualizar un producto existente (UPDATE)
 app.put("/productos/:id", async (req, res) => {
   try {
     const id = req.params.id;
     const { nombre, precio, stock, imagenBase64, imagen_url } = req.body;
     let urlImagenFinal = imagen_url || null;
 
-    // Si el usuario escogió una nueva imagen al editar, la subimos a Cloudinary y reemplazamos el enlace
     if (imagenBase64) {
       urlImagenFinal = await subirImagenCloudinary(imagenBase64);
     }
@@ -94,9 +91,9 @@ app.put("/productos/:id", async (req, res) => {
       "UPDATE productos SET nombre = ?, precio = ?, stock = ?, imagen_url = COALESCE(?, imagen_url) WHERE id = ?";
     const valores = [nombre, precio, stock, urlImagenFinal, id];
 
-    conexion.query(sql, valores, (error, resultado) => {
+    conexion.query(sql, valores, (error) => {
       if (error) {
-        console.error("Error al actualizar:", error);
+        console.error("Error al actualizar producto:", error);
         return res.status(500).json({ mensaje: "Error al actualizar el producto" });
       }
       res.json({
@@ -117,9 +114,9 @@ app.delete("/productos/:id", (req, res) => {
   const id = req.params.id;
   const sql = "DELETE FROM productos WHERE id = ?";
 
-  conexion.query(sql, [id], (error, resultado) => {
+  conexion.query(sql, [id], (error) => {
     if (error) {
-      console.error("Error al eliminar:", error);
+      console.error("Error al eliminar producto:", error);
       return res.status(500).json({ mensaje: "Error al eliminar el producto" });
     }
     res.json({ mensaje: "Producto eliminado correctamente" });
@@ -127,19 +124,20 @@ app.delete("/productos/:id", (req, res) => {
 });
 
 // ==========================================
-// RUTAS DE CONTACTO (MYSQL)
+// RUTAS DE CONTACTO (TABLA 'contacto' EN TiDB)
 // ==========================================
 
 // 5. Registrar un nuevo mensaje de contacto (POST)
 app.post("/contacto", (req, res) => {
-  const { nombre, email, asunto, mensaje } = req.body;
+  const { nombre, email, asunto, mensaje, comentarios } = req.body;
+  const textoComentario = (comentarios ?? mensaje ?? "").trim();
 
-  if (!nombre || !email || !asunto || !mensaje) {
+  if (!nombre || !email || !asunto || !textoComentario) {
     return res.status(400).json({ mensaje: "Todos los campos son obligatorios" });
   }
 
-  const sql = "INSERT INTO mensajes_contacto (nombre, email, asunto, mensaje) VALUES (?, ?, ?, ?)";
-  const valores = [nombre, email, asunto, mensaje];
+  const sql = "INSERT INTO contacto (nombre, email, asunto, comentarios) VALUES (?, ?, ?, ?)";
+  const valores = [nombre.trim(), email.trim(), asunto.trim(), textoComentario];
 
   conexion.query(sql, valores, (error, resultado) => {
     if (error) {
@@ -156,7 +154,7 @@ app.post("/contacto", (req, res) => {
 
 // 6. Consultar todos los mensajes de contacto (GET)
 app.get("/contacto", (req, res) => {
-  const sql = "SELECT * FROM mensajes_contacto ORDER BY fecha_registro DESC";
+  const sql = "SELECT * FROM contacto ORDER BY fecha DESC";
 
   conexion.query(sql, (error, resultados) => {
     if (error) {
@@ -170,9 +168,9 @@ app.get("/contacto", (req, res) => {
 // 7. Eliminar un mensaje de contacto (DELETE)
 app.delete("/contacto/:id", (req, res) => {
   const id = req.params.id;
-  const sql = "DELETE FROM mensajes_contacto WHERE id = ?";
+  const sql = "DELETE FROM contacto WHERE id = ?";
 
-  conexion.query(sql, [id], (error, resultado) => {
+  conexion.query(sql, [id], (error) => {
     if (error) {
       console.error("Error al eliminar mensaje de contacto:", error);
       return res.status(500).json({ mensaje: "Error al eliminar el mensaje de contacto" });
@@ -182,7 +180,7 @@ app.delete("/contacto/:id", (req, res) => {
 });
 
 // ==========================================
-// RUTAS DE RESEÑAS DE PRODUCTOS (MONGODB - NoSQL)
+// RUTAS DE RESEÑAS DE PRODUCTOS (MONGODB)
 // ==========================================
 
 // 8. Obtener todas las reseñas (READ)
@@ -249,7 +247,7 @@ app.put("/resenas/:id", async (req, res) => {
           contras: detalles?.contras || "",
         },
       },
-      { new: true, runValidators: true },
+      { new: true, runValidators: true }
     );
 
     if (!resenaActualizada) {
@@ -283,7 +281,7 @@ app.delete("/resenas/:id", async (req, res) => {
   }
 });
 
-// Iniciar servidor en el puerto 3000
+// Iniciar servidor
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
   console.log(`Servidor ejecutándose en http://localhost:${PORT}`);

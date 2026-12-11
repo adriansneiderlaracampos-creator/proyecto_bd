@@ -1,4 +1,4 @@
-// Si abrimos el frontend en local (Live Server o archivo local), se conecta a http://localhost:3000
+// Si abrimos el frontend en local, se conecta a http://localhost:3000
 // Si está desplegado en internet, se conecta al backend en Render:
 const API_URL =
   window.location.hostname === "localhost" ||
@@ -17,7 +17,10 @@ function escapeHTML(valor) {
     .replace(/'/g, "&#39;");
 }
 
-// Elementos del DOM para Productos
+// ============================================================================
+// MÓDULO DE PRODUCTOS (CRUD)
+// ============================================================================
+
 const listaProductos = document.getElementById("listaProductos");
 const formulario = document.getElementById("formularioProducto");
 const productoId = document.getElementById("productoId");
@@ -32,12 +35,9 @@ const textoVistaPrevia = document.getElementById("textoVistaPrevia");
 const btnGuardar = document.getElementById("btnGuardar");
 const btnCancelar = document.getElementById("btnCancelar");
 const tituloFormulario = document.getElementById("tituloFormulario");
-const formContacto = document.getElementById("formularioContacto");
 
-// Guardamos los productos en memoria para cargarlos fácilmente al editar
 let productosMemoria = [];
 
-// Imagen SVG por defecto cuando un producto aún no tiene imagen subida a Cloudinary
 const IMAGEN_POR_DEFECTO =
   "data:image/svg+xml;utf8," +
   encodeURIComponent(`
@@ -58,7 +58,6 @@ const IMAGEN_POR_DEFECTO =
     </svg>
   `);
 
-// Convierte un archivo seleccionado en <input type="file"> a cadena Base64
 function convertirArchivoABase64(archivo) {
   return new Promise((resolve, reject) => {
     const lector = new FileReader();
@@ -68,7 +67,6 @@ function convertirArchivoABase64(archivo) {
   });
 }
 
-// Mostrar vista previa inmediata cuando el usuario escoge una imagen de su computador
 if (imagenArchivoInput) {
   imagenArchivoInput.addEventListener("change", async (e) => {
     const archivo = e.target.files?.[0];
@@ -85,7 +83,7 @@ if (imagenArchivoInput) {
   });
 }
 
-// 1. Función para consultar los productos y mostrarlos en el DOM (READ)
+// 1. Consultar productos (GET /productos)
 async function cargarProductos() {
   if (!listaProductos) return;
 
@@ -138,7 +136,7 @@ async function cargarProductos() {
   }
 }
 
-// 2. Cargar datos del producto en el formulario para editar (UPDATE - Paso 1)
+// 2. Cargar producto en formulario para editar
 function cargarEnFormulario(idCodificado) {
   const id = decodeURIComponent(String(idCodificado));
   const producto = productosMemoria.find((p) => String(p.id) === id);
@@ -165,7 +163,6 @@ function cargarEnFormulario(idCodificado) {
   if (nombreInput) nombreInput.focus();
 }
 
-// Cancelar edición y restaurar formulario
 function cancelarEdicion() {
   if (!formulario) return;
   formulario.reset();
@@ -181,7 +178,7 @@ if (btnCancelar) {
   btnCancelar.addEventListener("click", cancelarEdicion);
 }
 
-// 3. Guardar o Actualizar producto (subiendo la imagen a Cloudinary si se seleccionó una)
+// 3. Crear o actualizar producto (POST / PUT)
 if (formulario) {
   formulario.addEventListener("submit", async (event) => {
     event.preventDefault();
@@ -272,18 +269,23 @@ async function eliminarProducto(idCodificado) {
   }
 }
 
+// ============================================================================
+// MÓDULO DE CONTACTO (POST, GET, DELETE)
+// ============================================================================
+
+const formContacto = document.getElementById("formularioContacto");
 const listaMensajes = document.getElementById("listaMensajes");
 const btnRecargarMensajes = document.getElementById("btnRecargarMensajes");
 
-// 5. Formulario de contacto (POST /contacto)
+// 5. Registrar mensaje de contacto (POST /contacto)
 if (formContacto) {
   formContacto.addEventListener("submit", async (e) => {
     e.preventDefault();
 
-    const nombre = document.getElementById("contactoNombre")?.value.trim() || "";
-    const email = document.getElementById("contactoEmail")?.value.trim() || "";
-    const asunto = document.getElementById("contactoAsunto")?.value.trim() || "";
-    const mensaje = document.getElementById("contactoMensaje")?.value.trim() || "";
+    const nombre = document.getElementById("nombreContacto")?.value.trim() || "";
+    const email = document.getElementById("correoContacto")?.value.trim() || "";
+    const asunto = document.getElementById("asuntoContacto")?.value.trim() || "";
+    const mensaje = document.getElementById("mensajeContacto")?.value.trim() || "";
     const botonSubmit = formContacto.querySelector("button[type='submit']");
 
     try {
@@ -313,13 +315,13 @@ if (formContacto) {
     } finally {
       if (botonSubmit) {
         botonSubmit.disabled = false;
-        botonSubmit.textContent = "Enviar Mensaje";
+        botonSubmit.textContent = "Enviar mensaje";
       }
     }
   });
 }
 
-// 6. Consultar y mostrar los mensajes de contacto en pantalla (GET /contacto)
+// 6. Consultar y mostrar los mensajes de contacto (GET /contacto)
 async function cargarMensajes() {
   if (!listaMensajes) return;
 
@@ -340,12 +342,15 @@ async function cargarMensajes() {
     }
 
     mensajes.forEach((msg) => {
-      const fecha = msg.fecha_registro
-        ? new Date(msg.fecha_registro).toLocaleString("es-ES", {
+      const fechaValor = msg.fecha || msg.fecha_registro;
+      const fecha = fechaValor
+        ? new Date(fechaValor).toLocaleString("es-ES", {
             dateStyle: "short",
             timeStyle: "short",
           })
         : "Reciente";
+
+      const textoMensaje = msg.comentarios ?? msg.mensaje ?? "";
 
       const tarjeta = document.createElement("div");
       tarjeta.classList.add("tarjeta-mensaje");
@@ -356,11 +361,11 @@ async function cargarMensajes() {
             <strong>${escapeHTML(msg.nombre)}</strong>
             <span class="mensaje-email">&lt;${escapeHTML(msg.email)}&gt;</span>
           </div>
-          <span class="mensaje-fecha"> ${escapeHTML(fecha)}</span>
+          <span class="mensaje-fecha">${escapeHTML(fecha)}</span>
         </div>
-        <div class="mensaje-asunto"> Asunto: ${escapeHTML(msg.asunto)}</div>
-        <div class="mensaje-cuerpo">${escapeHTML(msg.mensaje)}</div>
-        <button class="btn-eliminar-mensaje" onclick="eliminarMensaje('${encodeURIComponent(String(msg.id))}')"> Eliminar</button>
+        <div class="mensaje-asunto">Asunto: ${escapeHTML(msg.asunto)}</div>
+        <div class="mensaje-cuerpo">${escapeHTML(textoMensaje)}</div>
+        <button class="btn-eliminar-mensaje" onclick="eliminarMensaje('${encodeURIComponent(String(msg.id))}')">Eliminar</button>
       `;
 
       listaMensajes.appendChild(tarjeta);
@@ -383,13 +388,15 @@ async function eliminarMensaje(idCodificado) {
       method: "DELETE",
     });
 
+    const datos = await respuesta.json().catch(() => ({}));
     if (respuesta.ok) {
       await cargarMensajes();
     } else {
-      alert("No se pudo eliminar el mensaje.");
+      alert("Aviso: " + (datos.mensaje || "No se pudo eliminar el mensaje."));
     }
   } catch (error) {
     console.error("Error al eliminar mensaje:", error);
+    alert("Error de conexión al eliminar el mensaje.");
   }
 }
 
@@ -417,7 +424,7 @@ const tituloFormularioResena = document.getElementById("tituloFormularioResena")
 
 let resenasMemoria = [];
 
-// 8. Consultar las reseñas y mostrarlas en el DOM (READ - GET /resenas)
+// 8. Consultar reseñas (GET /resenas)
 async function cargarResenas() {
   if (!listaResenas) return;
 
@@ -509,7 +516,7 @@ async function cargarResenas() {
   }
 }
 
-// 9. Cargar los datos de una reseña en el formulario para editarla
+// 9. Cargar reseña en formulario para editar
 function cargarResenaEnFormulario(idCodificado) {
   const id = decodeURIComponent(String(idCodificado));
   const resena = resenasMemoria.find((r) => String(r._id) === id);
@@ -532,7 +539,6 @@ function cargarResenaEnFormulario(idCodificado) {
   if (resenaProductoInput) resenaProductoInput.focus();
 }
 
-// Cancelar edición de reseña y limpiar el formulario
 function cancelarEdicionResena() {
   if (!formularioResena) return;
   formularioResena.reset();
@@ -546,7 +552,7 @@ if (btnCancelarResena) {
   btnCancelarResena.addEventListener("click", cancelarEdicionResena);
 }
 
-// 10. Crear o Actualizar una reseña (POST /resenas o PUT /resenas/:id)
+// 10. Crear o actualizar reseña (POST / PUT)
 if (formularioResena) {
   formularioResena.addEventListener("submit", async (event) => {
     event.preventDefault();
@@ -615,7 +621,7 @@ if (formularioResena) {
   });
 }
 
-// 11. Eliminar una reseña (DELETE /resenas/:id)
+// 11. Eliminar reseña (DELETE /resenas/:id)
 async function eliminarResena(idCodificado) {
   const id = decodeURIComponent(String(idCodificado));
   const confirmar = confirm("¿Deseas eliminar esta reseña?");
@@ -643,7 +649,7 @@ async function eliminarResena(idCodificado) {
   }
 }
 
-// Llamados iniciales al cargar la página
+// Llamados iniciales según la página cargada
 cargarProductos();
 cargarMensajes();
 cargarResenas();
